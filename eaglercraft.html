@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EaglercraftX 1.8.8</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #5dfc3a;
+    --darkgreen: #2a7a18;
+    --dirt: #8b6340;
+    --stone: #7a7a7a;
+    --bg: #1a1a1a;
+    --panel: #2c2c2c;
+    --border: #555;
+    --text: #e8e8e8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'VT323', monospace;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Pixel grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Sky header */
+  .header {
+    position: relative;
+    background: linear-gradient(180deg, #1a3a5c 0%, #2a5a8c 40%, #87ceeb 100%);
+    padding: 0 0 0;
+    overflow: hidden;
+    border-bottom: 4px solid #222;
+  }
+
+  /* Clouds */
+  .clouds {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.85);
+    image-rendering: pixelated;
+    animation: cloudDrift linear infinite;
+  }
+
+  @keyframes cloudDrift {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(110vw); }
+  }
+
+  /* Pixel terrain */
+  .terrain {
+    position: relative;
+    height: 80px;
+    margin-top: 60px;
+  }
+
+  .terrain-row {
+    display: flex;
+    width: 100%;
+  }
+
+  /* Title area */
+  .title-area {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 40px 20px 0;
+  }
+
+  .mc-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.4rem, 4vw, 2.8rem);
+    color: #fff;
+    text-shadow:
+      3px 3px 0 #3a3a3a,
+      -1px -1px 0 #000,
+      0 0 20px rgba(93, 252, 58, 0.4);
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+  }
+
+  .mc-logo span {
+    color: var(--green);
+    text-shadow: 3px 3px 0 var(--darkgreen), 0 0 20px rgba(93,252,58,0.6);
+  }
+
+  .version-badge {
+    display: inline-block;
+    background: var(--darkgreen);
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.55rem;
+    padding: 4px 10px;
+    margin-top: 10px;
+    letter-spacing: 0.1em;
+    image-rendering: pixelated;
+  }
+
+  /* Pixel blocks terrain SVG */
+  .pixel-ground {
+    display: block;
+    width: 100%;
+    height: 80px;
+    margin-top: 30px;
+  }
+
+  /* MAIN */
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px 50px;
+  }
+
+  /* Launch panel — styled like Minecraft menu */
+  .mc-panel {
+    background: rgba(0,0,0,0.7);
+    border: 3px solid #555;
+    border-bottom-color: #333;
+    border-right-color: #333;
+    box-shadow: inset 0 0 0 1px #888, 4px 4px 0 #000;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .mc-panel::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px solid rgba(255,255,255,0.05);
+    pointer-events: none;
+  }
+
+  .panel-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    color: #aaa;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #444;
+  }
+
+  /* Big launch button */
+  .launch-btn {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(180deg, #6aaf42 0%, #4a8a2a 50%, #3a7020 100%);
+    border: 3px solid #8fce60;
+    border-bottom-color: #2a5010;
+    border-right-color: #2a5010;
+    box-shadow: 3px 3px 0 #000, inset 0 1px 0 rgba(255,255,255,0.2);
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1rem;
+    text-align: center;
+    text-shadow: 2px 2px 0 #1a3a0a;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    text-decoration: none;
+    transition: filter 0.1s, transform 0.1s;
+    image-rendering: pixelated;
+    margin-bottom: 12px;
+  }
+
+  .launch-btn:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+    box-shadow: 3px 4px 0 #000, inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .launch-btn:active {
+    transform: translateY(2px);
+    box-shadow: 1px 1px 0 #000;
+  }
+
+  .launch-btn .btn-sub {
+    display: block;
+    font-family: 'VT323', monospace;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+    font-weight: normal;
+  }
+
+  /* Secondary button */
+  .sec-btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(180deg, #555 0%, #3a3a3a 50%, #2a2a2a 100%);
+    border: 3px solid #777;
+    border-bottom-color: #1a1a1a;
+    border-right-color: #1a1a1a;
+    box-shadow: 3px 3px 0 #000;
+    color: #ccc;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    text-align: center;
+    text-shadow: 1px 1px 0 #000;
+    cursor: pointer;
+    text-decoration: none;
+    transition: filter 0.1s;
+    letter-spacing: 0.05em;
+  }
+
+  .sec-btn:hover { filter: brightness(1.2); }
+
+  /* 2-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* Info rows */
+  .info-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #333;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #bbb;
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-icon {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .info-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    color: var(--green);
+    display: block;
+    margin-bottom: 3px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Controls grid */
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ctrl-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid #444;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+    color: #bbb;
+  }
+
+  .pkey {
+    background: #444;
+    border: 2px solid #666;
+    border-bottom-color: #222;
+    padding: 1px 6px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.45rem;
+    color: #fff;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 #111;
+  }
+
+  /* Pixel art grass block decoration */
+  .grass-deco {
+    width: 32px; height: 32px;
+    display: inline-block;
+    image-rendering: pixelated;
+    vertical-align: middle;
+  }
+
+  .footer {
+    text-align: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.4rem;
+    color: #444;
+    letter-spacing: 0.15em;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Floating pixel particles */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--green);
+    opacity: 0;
+    animation: particleFloat linear infinite;
+    image-rendering: pixelated;
+  }
+
+  @keyframes particleFloat {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<header class="header">
+  <div class="clouds" id="clouds"></div>
+  <div class="title-area">
+    <div class="mc-logo">Eaglercraft<br><span>X 1.8.8</span></div>
+    <div class="version-badge">▶ BROWSER EDITION</div>
+  </div>
+
+  <!-- Pixel terrain -->
+  <svg class="pixel-ground" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Sky gradient above ground -->
+    <!-- Grass layer -->
+    <rect x="0" y="48" width="1440" height="8" fill="#5daa2a"/>
+    <!-- Dirt layer -->
+    <rect x="0" y="56" width="1440" height="24" fill="#8b6340"/>
+    <!-- Stone variations -->
+    <rect x="160" y="60" width="16" height="4" fill="#7a7a7a" opacity="0.4"/>
+    <rect x="400" y="62" width="12" height="4" fill="#7a7a7a" opacity="0.3"/>
+    <rect x="800" y="60" width="20" height="4" fill="#7a7a7a" opacity="0.4"/>
+    <!-- Grass bumps (pixel style) -->
+    <rect x="0" y="40" width="32" height="8" fill="#5daa2a"/>
+    <rect x="32" y="44" width="48" height="4" fill="#5daa2a"/>
+    <rect x="96" y="40" width="16" height="8" fill="#5daa2a"/>
+    <rect x="200" y="36" width="32" height="12" fill="#5daa2a"/>
+    <rect x="320" y="44" width="64" height="4" fill="#5daa2a"/>
+    <rect x="480" y="40" width="32" height="8" fill="#5daa2a"/>
+    <rect x="600" y="36" width="48" height="12" fill="#5daa2a"/>
+    <rect x="720" y="44" width="32" height="4" fill="#5daa2a"/>
+    <rect x="860" y="40" width="24" height="8" fill="#5daa2a"/>
+    <rect x="960" y="36" width="40" height="12" fill="#5daa2a"/>
+    <rect x="1100" y="44" width="32" height="4" fill="#5daa2a"/>
+    <rect x="1200" y="40" width="48" height="8" fill="#5daa2a"/>
+    <rect x="1360" y="44" width="80" height="4" fill="#5daa2a"/>
+    <!-- Pixel trees -->
+    <rect x="50" y="16" width="8" height="24" fill="#4a2f1a"/>
+    <rect x="42" y="8" width="24" height="20" fill="#2a6e1a"/>
+    <rect x="46" y="4" width="16" height="8" fill="#2a6e1a"/>
+
+    <rect x="700" y="20" width="8" height="20" fill="#4a2f1a"/>
+    <rect x="692" y="12" width="24" height="16" fill="#2a6e1a"/>
+    <rect x="696" y="8" width="16" height="8" fill="#2a6e1a"/>
+
+    <rect x="1300" y="18" width="8" height="22" fill="#4a2f1a"/>
+    <rect x="1292" y="10" width="24" height="18" fill="#2a6e1a"/>
+    <rect x="1296" y="6" width="16" height="8" fill="#2a6e1a"/>
+  </svg>
+</header>
+
+<main class="main">
+
+  <!-- GAME -->
+  <div class="mc-panel">
+    <div class="panel-title">⚡ EaglercraftX 1.8.8</div>
+    <div id="game_frame" style="width:100%;aspect-ratio:16/9;background:#000;border:2px solid #444;box-shadow:3px 3px 0 #000;margin-bottom:12px;position:relative;">
+      <div id="game_loading" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1a1a1a;cursor:pointer;" onclick="startGame()">
+        <div style="font-family:'Press Start 2P',monospace;font-size:1.4rem;color:#5dfc3a;text-shadow:2px 2px 0 #2a7a18;">▶ CLICK TO PLAY</div>
+        <div style="font-family:'VT323',monospace;font-size:1.1rem;color:#888;letter-spacing:0.1em;">EaglercraftX Minecraft 1.8.8 — loads in browser</div>
+      </div>
+    </div>
+    <a href="https://eaglercraft.com/mc/1.8.8/" target="_blank" class="sec-btn">🔗 Having trouble? Open in new tab instead</a>
+  </div>
+
+  <div class="two-col">
+
+    <!-- CONTROLS -->
+    <div class="mc-panel">
+      <div class="panel-title">🎮 Controls</div>
+      <div class="ctrl-grid">
+        <div class="ctrl-item"><span class="pkey">W A S D</span> Move</div>
+        <div class="ctrl-item"><span class="pkey">SPACE</span> Jump</div>
+        <div class="ctrl-item"><span class="pkey">MOUSE</span> Look</div>
+        <div class="ctrl-item"><span class="pkey">LMB</span> Break</div>
+        <div class="ctrl-item"><span class="pkey">RMB</span> Place</div>
+        <div class="ctrl-item"><span class="pkey">E</span> Inventory</div>
+        <div class="ctrl-item"><span class="pkey">ESC</span> Menu</div>
+        <div class="ctrl-item"><span class="pkey">T</span> Chat</div>
+        <div class="ctrl-item"><span class="pkey">SHIFT</span> Sneak</div>
+        <div class="ctrl-item"><span class="pkey">CTRL</span> Sprint</div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="mc-panel">
+      <div class="panel-title">📋 Info</div>
+      <div class="info-row">
+        <span class="info-icon">🟩</span>
+        <div>
+          <span class="info-label">Version</span>
+          Minecraft 1.8.8 — fully in-browser, no download needed
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">💾</span>
+        <div>
+          <span class="info-label">Saving</span>
+          Worlds save to your browser's local storage automatically
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">🌐</span>
+        <div>
+          <span class="info-label">Multiplayer</span>
+          Join servers via the Multiplayer menu in-game
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">⚡</span>
+        <div>
+          <span class="info-label">Performance</span>
+          Try the WebAssembly version above for better FPS
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<div class="footer">EAGLERCRAFT X 1.8.8 &nbsp;·&nbsp; NOT AFFILIATED WITH MOJANG &nbsp;·&nbsp; BROWSER EDITION</div>
+
+<script>
+  function startGame() {
+    const loading = document.getElementById('game_loading');
+    loading.innerHTML = '<div style="font-family:\'VT323\',monospace;font-size:1.2rem;color:#5dfc3a;letter-spacing:0.1em;">Loading... this may take a minute</div>';
+
+    // Inject the eaglercraft loader config and script into the game_frame div
+    window.__eaglercraftLoaderClient = {
+      container: "game_frame",
+      name: "EaglercraftX 1.8",
+      file: "net.lax1dude.eaglercraft.v1_8.client",
+      cid: "bafybeigvjbotqwm5mdjkvfqwxylpvap35lmya4d3jo6sn76pqzm2gub52i",
+      path: "",
+      download: "https://cdn.jsdelivr.net/gh/genizy/mc@main/data/1.8.8.gz",
+      dlSize: 14027305,
+      gzip: true
+    };
+
+    const s = document.createElement('script');
+    s.src = "https://cdn.jsdelivr.net/gh/genizy/mc@main/shared/loader.js";
+    s.onload = () => {
+      const l = document.getElementById('game_loading');
+      if (l) l.style.display = 'none';
+    };
+    s.onerror = () => {
+      const l = document.getElementById('game_loading');
+      if (l) l.innerHTML = '<div style="font-family:\'VT323\',monospace;color:#f55;font-size:1.1rem;text-align:center;padding:20px;">Failed to load — CDN may be blocked.<br><br><a href="https://eaglercraft.com/mc/1.8.8/" target="_blank" style="color:#5dfc3a;">Try opening in a new tab instead</a></div>';
+    };
+    document.head.appendChild(s);
+  }
+</script>
+
+<script>
+  // Floating pixel particles
+  const pc = document.getElementById('particles');
+  const colors = ['#5dfc3a','#8b6340','#7a7a7a','#5daa2a','#2a7a18'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = p.style.height = (Math.random() < 0.3 ? 6 : 4) + 'px';
+    pc.appendChild(p);
+  }
+
+  // Pixel clouds
+  const cloudsEl = document.getElementById('clouds');
+  for (let i = 0; i < 5; i++) {
+    const c = document.createElement('div');
+    c.className = 'cloud';
+    const w = 60 + Math.random() * 80;
+    const h = 16 + Math.random() * 16;
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    c.style.top = (10 + Math.random() * 40) + 'px';
+    c.style.borderRadius = '2px';
+    c.style.animationDuration = (40 + Math.random() * 40) + 's';
+    c.style.animationDelay = (-Math.random() * 60) + 's';
+    c.style.opacity = '0.7';
+    cloudsEl.appendChild(c);
+  }
+</script>
+</body>
+</html>
